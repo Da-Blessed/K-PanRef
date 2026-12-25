@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+minigraph-cactus-runs/
+observed_input_checksums.tsv

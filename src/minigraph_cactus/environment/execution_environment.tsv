@@ -1,0 +1,13 @@
+property	value
+operating_system	Ubuntu 22.04.5 LTS
+architecture	x86_64
+scheduler	Sun Grid Engine
+parallel_environment	smp
+requested_slots_per_graph	128
+cpu_model	Intel Xeon Platinum 8160 @ 2.10 GHz
+host_logical_cpus	384
+host_memory	5.9 TiB
+mgCores	128
+mapCores	32
+consCores	128
+indexCores	128

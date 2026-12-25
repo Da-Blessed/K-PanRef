@@ -9,6 +9,11 @@ Minigraph-Cactus output files of the K-PanRef are available at zenodo.
 
 https://doi.org/10.5281/zenodo.20810335
 
+The complete graph-construction workflow, including the ordered input manifest,
+exact Cactus v3.0.0 environment, command-line options, local runner, Sun Grid
+Engine submission wrapper, and output validation, is available in
+[`src/minigraph_cactus`](src/minigraph_cactus/README.md).
+
 &nbsp;
 
 ## Data

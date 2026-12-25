@@ -1,0 +1,6 @@
+graph_name	include_samples	exclude_samples	purpose
+KPanRef	ALL	.	Main K-PanRef graph
+KPanRef_no_KOREF1_G_TTAGGA	ALL	KOREF1-G-TTAGGA	Leave-one-out graph for KOREF1-G-TTAGGA genotyping
+KPanRef_no_KOREF2_G	ALL	KOREF2-G	Leave-one-out graph for KOREF2-G genotyping
+KPanRef_CHM13_GRCh38_KOREF1_G_TTAGGA	CHM13,GRCh38,KOREF1-G-TTAGGA	.	Sample-specific graph used to derive the KOREF1-G-TTAGGA CHM13-coordinate truth VCF
+KPanRef_CHM13_GRCh38_KOREF2_G	CHM13,GRCh38,KOREF2-G	.	Sample-specific graph used to derive the KOREF2-G CHM13-coordinate truth VCF
