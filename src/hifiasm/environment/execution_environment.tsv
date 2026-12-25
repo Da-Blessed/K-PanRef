@@ -1,0 +1,10 @@
+property	value	status_or_provenance
+scheduler	Sun Grid Engine	observed in historical job scripts
+parallel_environment	smp	observed in historical job scripts
+requested_slots_per_assembly	150	observed in all historical job scripts and commands
+compute_nodes	Abe;Crane;Monkey;Otter	observed in completed stdout logs
+peak_rss_min_gb	163.759	observed across 13 completed stderr logs
+peak_rss_max_gb	291.887	observed across 13 completed stderr logs
+explicit_memory_resource	none	historical SGE scripts contained no memory resource directive
+recommended_available_memory_gb	320	recommendation derived from the observed maximum; use site-specific SGE syntax
+operating_system_release	not recorded	historical job logs did not emit OS release metadata

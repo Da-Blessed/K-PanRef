@@ -1,0 +1,8 @@
+name: kpanref-hifiasm
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - hifiasm=0.25.0
+  - yak=0.1
+  - gawk=5.3.1

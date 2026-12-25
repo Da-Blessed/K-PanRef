@@ -4,3 +4,4 @@ __pycache__/
 minigraph-cactus-runs/
 observed_input_checksums.tsv
 panacus-runs/
+hifiasm-runs/

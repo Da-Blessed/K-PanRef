@@ -19,6 +19,11 @@ including the trio-offspring exclusion, exact quorum curves, 100-order
 sensitivity analysis, observed result tables, and revised Figure 1 script, is
 available in [`src/panacus`](src/panacus/README.md).
 
+The reproducible hifiasm assembly workflow, including the three phasing
+strategies, exact hifiasm version and options, input manifest template, SGE
+submission wrapper, and GFA-to-FASTA conversion, is available in
+[`src/hifiasm`](src/hifiasm/README.md).
+
 &nbsp;
 
 ## Data

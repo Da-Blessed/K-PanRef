@@ -1,0 +1,4 @@
+component	observed_version	reproduction_version	provenance
+hifiasm	0.25.0-r726	0.25.0	All 13 completed hifiasm stderr logs reported the same revision; Bioconda package pinned in environment.yml
+yak	0.1-r69-dirty	0.1	Parental yak count logs; original executable identified itself as a locally modified revision
+awk	not recorded	GNU awk 5.3.1	Historical GFA conversion used the POSIX awk interface; portable reproduction version pinned in environment.yml

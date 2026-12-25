@@ -1,0 +1,14 @@
+sample_id	mode	hifi_fastq	ont_ul_fastq	paternal_yak	maternal_yak	hic_r1	hic_r2
+KOREF-S2	trio	/path/to/hifi/KOREF-S2.fastq.gz	/path/to/ont-ul/KOREF-S2.fastq.gz	/path/to/yak/KOREF-S2-P.yak	/path/to/yak/KOREF-S2-M.yak	.	.
+KU10K-06200	trio	/path/to/hifi/KU10K-06200.fastq.gz	/path/to/ont-ul/KU10K-06200.fastq.gz	/path/to/yak/KU10K-06200-P.yak	/path/to/yak/KU10K-06200-M.yak	.	.
+KU10K-01224	hic	/path/to/hifi/KU10K-01224.fastq.gz	/path/to/ont-ul/KU10K-01224.fastq.gz	.	.	/path/to/hic/KU10K-01224_R1.fastq.gz	/path/to/hic/KU10K-01224_R2.fastq.gz
+KU10K-05453	hic	/path/to/hifi/KU10K-05453.fastq.gz	/path/to/ont-ul/KU10K-05453.fastq.gz	.	.	/path/to/hic/KU10K-05453_R1.fastq.gz	/path/to/hic/KU10K-05453_R2.fastq.gz
+KU10K-05470	hic	/path/to/hifi/KU10K-05470.fastq.gz	/path/to/ont-ul/KU10K-05470.fastq.gz	.	.	/path/to/hic/KU10K-05470_R1.fastq.gz	/path/to/hic/KU10K-05470_R2.fastq.gz
+KU10K-05697	hic	/path/to/hifi/KU10K-05697.fastq.gz	/path/to/ont-ul/KU10K-05697.fastq.gz	.	.	/path/to/hic/KU10K-05697_R1.fastq.gz	/path/to/hic/KU10K-05697_R2.fastq.gz
+KU10K-05960	hic	/path/to/hifi/KU10K-05960.fastq.gz	/path/to/ont-ul/KU10K-05960.fastq.gz	.	.	/path/to/hic/KU10K-05960_R1.fastq.gz	/path/to/hic/KU10K-05960_R2.fastq.gz
+KU10K-06201	hic	/path/to/hifi/KU10K-06201.fastq.gz	/path/to/ont-ul/KU10K-06201.fastq.gz	.	.	/path/to/hic/KU10K-06201_R1.fastq.gz	/path/to/hic/KU10K-06201_R2.fastq.gz
+KU10K-06203	hic	/path/to/hifi/KU10K-06203.fastq.gz	/path/to/ont-ul/KU10K-06203.fastq.gz	.	.	/path/to/hic/KU10K-06203_R1.fastq.gz	/path/to/hic/KU10K-06203_R2.fastq.gz
+KU10K-06204	hic	/path/to/hifi/KU10K-06204.fastq.gz	/path/to/ont-ul/KU10K-06204.fastq.gz	.	.	/path/to/hic/KU10K-06204_R1.fastq.gz	/path/to/hic/KU10K-06204_R2.fastq.gz
+KU10K-06205	standard	/path/to/hifi/KU10K-06205.fastq.gz	/path/to/ont-ul/KU10K-06205.fastq.gz	.	.	.	.
+KU10K-06206	standard	/path/to/hifi/KU10K-06206.fastq.gz	/path/to/ont-ul/KU10K-06206.fastq.gz	.	.	.	.
+KU10K-06207	standard	/path/to/hifi/KU10K-06207.fastq.gz	/path/to/ont-ul/KU10K-06207.fastq.gz	.	.	.	.
