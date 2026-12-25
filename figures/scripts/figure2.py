@@ -1,10 +1,15 @@
-#%%
+#!/usr/bin/env python3
+
+import argparse
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
-import matplotlib.patches as mpatches
-from matplotlib.ticker import MaxNLocator
-from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 import numpy as np
 from matplotlib_venn import venn2
 
@@ -19,12 +24,18 @@ def style_boxplot(bp, color):
 
 #%%
 def plot_variant_stats(per_sample_path, annot_paths, venn_path, output_path):
-    order = ["Control", "MI"]
+    order = ["KPanRef", "CPC", "HPRC"]
+
+    display_names = {
+        "KPanRef": "K-PanRef",
+        "CPC":     "CPC",
+        "HPRC":    "HPRC",
+    }
 
     df_samp = pd.read_csv(per_sample_path, sep="\t")
-    df_samp["Graph Name"] = df_samp["Graph Name"].replace("control", "Control")
     df_samp["SNV"] = df_samp["Transitions"] + df_samp["Transversions"]
     df_samp["InDel"] = df_samp["Indels"]
+    df_samp = df_samp[df_samp["Graph Name"] != "CPC-HPRC"].reset_index(drop=True)
     df_samp["Graph Name"] = pd.Categorical(df_samp["Graph Name"], categories=order, ordered=True)
     df_samp = df_samp.sort_values("Graph Name").reset_index(drop=True)
 
@@ -36,11 +47,11 @@ def plot_variant_stats(per_sample_path, annot_paths, venn_path, output_path):
         annot_dfs[graph] = df_annot
 
     df_venn = pd.read_csv(venn_path, sep="\t")
-    df_venn.columns = df_venn.columns.str.strip()
 
     colors = {
-        "Control": "#3D7A52",
-        "MI":      "#C9A227",
+        "KPanRef": "#0047A0",
+        "CPC":     "#CD2E3A",
+        "HPRC":    "#000000",
     }
 
     box_metrics = ["SNV", "InDel", "SV"]
@@ -84,13 +95,13 @@ def plot_variant_stats(per_sample_path, annot_paths, venn_path, output_path):
         all_data = np.concatenate(data_list)
         data_min = np.min(all_data)
         data_max = np.max(all_data)
-
-        margin = (data_max - data_min) * 6.0
-        ax.set_ylim(data_min - margin * 0.5, data_max + margin * 0.5)
+        data_median = np.median(all_data)
+        margin = data_max - data_median
+        ax.set_ylim(data_min - margin, None)
 
         ax.set_title(title, fontsize=14, fontweight='bold', color='black', pad=15)
         ax.set_xticks(positions)
-        ax.set_xticklabels(graph_list, fontsize=11, fontweight='bold')
+        ax.set_xticklabels([display_names.get(g, g) for g in graph_list], fontsize=11, fontweight='bold')
         if idx == 0:
             ax.set_ylabel(ylabel, fontsize=12, fontweight='bold')
         else:
@@ -101,104 +112,76 @@ def plot_variant_stats(per_sample_path, annot_paths, venn_path, output_path):
         ax.spines['bottom'].set_color('black')
         ax.tick_params(colors='black', labelsize=11)
         ax.yaxis.grid(False)
-
-        ax.yaxis.set_major_locator(MaxNLocator(integer=True))
         ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f'{int(x)}'))
 
-    ax_sv_hist = fig.add_subplot(gs[1:3, 0:2])
-    ax_sv_hist.set_facecolor('white')
+    axes_mid = []
+    for idx, graph in enumerate(["KPanRef", "CPC", "HPRC"]):
+        ax = fig.add_subplot(gs[1, idx])
+        ax.set_facecolor('white')
+        axes_mid.append(ax)
 
-    pos = ax_sv_hist.get_position()
-    shrink = 0.885
-    new_height = pos.height * shrink
-    new_y0 = pos.y0 + (pos.height - new_height) / 2
-    ax_sv_hist.set_position([pos.x0, new_y0, pos.width, new_height])
-
-    alphas = {"Control": 0.5, "MI": 0.7}
-    sv_lens = {}
-    for graph in ["Control", "MI"]:
         color = colors.get(graph, "#555555")
         sv_len_orig = annot_dfs[graph]["SV_length"].dropna()
         sv_len_orig = sv_len_orig[sv_len_orig > 0].copy()
         sv_len = sv_len_orig.clip(upper=10000)
-        sv_lens[graph] = sv_len
 
         bins = np.arange(0, 10100, 100)
-        ax_sv_hist.hist(sv_len, bins=bins, color=color + '99', edgecolor=color,
-                        linewidth=0.8, alpha=alphas[graph])
+        ax.hist(sv_len, bins=bins, color=color + '99', edgecolor=color, linewidth=0.8)
 
-    legend_elements = [
-        mpatches.Patch(facecolor=colors["Control"] + '99', edgecolor=colors["Control"],
-                       alpha=0.5, label='Control'),
-        mpatches.Patch(facecolor=colors["MI"] + '99', edgecolor=colors["MI"],
-                       alpha=0.7, label='MI'),
-    ]
-    ax_sv_hist.legend(handles=legend_elements, fontsize=11, frameon=True, loc='upper right')
+        stats_text = (
+            f"Max: {int(sv_len_orig.max()):,}\n"
+            f"Mean: {int(sv_len_orig.mean()):,}\n"
+            f"Median: {int(sv_len_orig.median()):,}\n"
+            f"Min: {int(sv_len_orig.min()):,}"
+        )
+        ax.text(0.98, 0.98, stats_text,
+                transform=ax.transAxes,
+                fontsize=8, va='top', ha='right',
+                color='black', fontweight='bold',
+                bbox=dict(boxstyle='round,pad=0.3', facecolor='white', edgecolor='#CCCCCC', alpha=0.8))
 
-    ax_sv_hist.set_title("SV Size Distribution", fontsize=14, fontweight='bold', color='black', pad=15)
-    ax_sv_hist.set_xlabel("kb", fontsize=12, fontweight='bold')
-    ax_sv_hist.set_ylabel("Count (k)", fontsize=12, fontweight='bold')
-    ax_sv_hist.set_xticks(np.arange(0, 10100, 1000))
-    ax_sv_hist.set_xticklabels([str(int(b/1e3)) for b in np.arange(0, 10100, 1000)])
-    ax_sv_hist.spines['top'].set_visible(False)
-    ax_sv_hist.spines['right'].set_visible(False)
-    ax_sv_hist.spines['left'].set_color('black')
-    ax_sv_hist.spines['bottom'].set_color('black')
-    ax_sv_hist.tick_params(colors='black', labelsize=11)
-    ax_sv_hist.yaxis.grid(False)
-    ax_sv_hist.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f'{int(x/1e3)}'))
+        ax.set_title(f"{display_names.get(graph, graph)}", fontsize=14, fontweight='bold', color='black', pad=15)
+        ax.set_xlabel("kb", fontsize=12, fontweight='bold')
+        if idx == 0:
+            ax.set_ylabel("Count (k)", fontsize=12, fontweight='bold')
+        else:
+            ax.set_ylabel("")
+        ax.set_xticks(np.arange(0, 10100, 1000))
+        ax.set_xticklabels(
+            [str(int(b/1e3)) for b in np.arange(0, 10100, 1000)], fontsize=11
+        )
+        ax.spines['top'].set_visible(False)
+        ax.spines['right'].set_visible(False)
+        ax.spines['left'].set_color('black')
+        ax.spines['bottom'].set_color('black')
+        ax.tick_params(colors='black', labelsize=11)
+        ax.yaxis.grid(False)
+        ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f'{int(x/1e3)}'))
 
-    ax_inset = inset_axes(ax_sv_hist, width="48%", height="48%",
-                          loc='center',
-                          bbox_to_anchor=(-0.02, -0.05, 1, 1),
-                          bbox_transform=ax_sv_hist.transAxes)
-    ax_inset.set_facecolor('white')
-
-    bins_inset = np.arange(0, 1050, 50)
-    for graph in ["Control", "MI"]:
-        color = colors.get(graph, "#555555")
-        sv_zoom = sv_lens[graph][sv_lens[graph] <= 1000]
-        ax_inset.hist(sv_zoom, bins=bins_inset, color=color + '99', edgecolor=color,
-                      linewidth=0.6, alpha=alphas[graph])
-
-    ax_inset.set_title("0–1 kb", fontsize=8, fontweight='bold', color='black', pad=4)
-    ax_inset.set_xlabel("bp", fontsize=7, fontweight='bold')
-    ax_inset.set_xticks(np.arange(0, 1100, 200))
-    ax_inset.set_xticklabels([str(int(b)) for b in np.arange(0, 1100, 200)], fontsize=6)
-    ax_inset.tick_params(colors='black', labelsize=6)
-    ax_inset.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f'{int(x/1e3)}'))
-    ax_inset.set_ylabel("Count (k)", fontsize=7, fontweight='bold')
-    ax_inset.spines['top'].set_visible(False)
-    ax_inset.spines['right'].set_visible(False)
-    ax_inset.spines['left'].set_color('black')
-    ax_inset.spines['bottom'].set_color('black')
-    ax_inset.yaxis.grid(False)
-
-    gs_venn = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=gs[1:3, 2], hspace=0.3)
-    ax_venn_small = fig.add_subplot(gs_venn[0, 0])
-    ax_venn_sv    = fig.add_subplot(gs_venn[1, 0])
+    ax_venn_small = fig.add_subplot(gs[2, 0])
+    ax_venn_sv    = fig.add_subplot(gs[2, 1])
 
     def draw_venn(ax, vtype, vtitle):
         ax.set_facecolor('white')
         row = df_venn[df_venn["Type"] == vtype].iloc[0]
-        control_only = int(row["Control"])
+        kpanref_only = int(row["KPanRef"])
         shared       = int(row["Shared"])
-        mi_only      = int(row["MI"])
+        cpchprc_only = int(row["CPC-HPRC"])
 
         v = venn2(
             subsets=(1, 1, 1),
-            set_labels=("Control", "MI"),
+            set_labels=("K-PanRef", "CPC-HPRC"),
             ax=ax
         )
 
-        v.get_patch_by_id('10').set_color(colors["Control"] + '99')
-        v.get_patch_by_id('10').set_edgecolor(colors["Control"])
-        v.get_patch_by_id('01').set_color(colors["MI"] + '99')
-        v.get_patch_by_id('01').set_edgecolor(colors["MI"])
-        v.get_patch_by_id('11').set_color('#9ACD3299')
-        v.get_patch_by_id('11').set_edgecolor('#9ACD32')
+        v.get_patch_by_id('10').set_color('#0047A099')
+        v.get_patch_by_id('10').set_edgecolor('#0047A0')
+        v.get_patch_by_id('01').set_color('#CD2E3A99')
+        v.get_patch_by_id('01').set_edgecolor('#CD2E3A')
+        v.get_patch_by_id('11').set_color('#00000099')
+        v.get_patch_by_id('11').set_edgecolor('#000000')
 
-        for label_id, val in [('10', control_only), ('01', mi_only), ('11', shared)]:
+        for label_id, val in [('10', kpanref_only), ('01', cpchprc_only), ('11', shared)]:
             lbl = v.get_label_by_id(label_id)
             if lbl:
                 lbl.set_text(fmt_val(val))
@@ -216,7 +199,7 @@ def plot_variant_stats(per_sample_path, annot_paths, venn_path, output_path):
     draw_venn(ax_venn_sv,    "SV",            "SV")
 
     fig.canvas.draw()
-    label_axes = [axes_top[0], ax_sv_hist, ax_venn_small]
+    label_axes = [axes_top[0], axes_mid[0], ax_venn_small]
     labels     = ['A', 'B', 'C']
     for ax, label in zip(label_axes, labels):
         bbox = ax.get_position()
@@ -224,15 +207,34 @@ def plot_variant_stats(per_sample_path, annot_paths, venn_path, output_path):
                  color='black', va='bottom', ha='left', transform=fig.transFigure)
 
     plt.savefig(output_path, bbox_inches='tight', format='svg')
-    plt.show()
+    plt.close(fig)
 
-#%%
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Rebuild K-PanRef Figure 2.")
+    parser.add_argument("--per-sample", required=True, type=Path)
+    parser.add_argument("--kpanref-annot", required=True, type=Path)
+    parser.add_argument("--cpc-annot", required=True, type=Path)
+    parser.add_argument("--hprc-annot", required=True, type=Path)
+    parser.add_argument("--venn", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    plot_variant_stats(
+        args.per_sample,
+        {
+            "KPanRef": args.kpanref_annot,
+            "CPC": args.cpc_annot,
+            "HPRC": args.hprc_annot,
+        },
+        args.venn,
+        args.output,
+    )
+
+
 if __name__ == "__main__":
-    per_sample_path = $PATH
-    annot_paths = {
-        "Control": $PATH,
-        "MI":      $PATH,
-    }
-    venn_path   = $PATH
-    output_path = $PATH
-    plot_variant_stats(per_sample_path, annot_paths, venn_path, output_path)
+    main()

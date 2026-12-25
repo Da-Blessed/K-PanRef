@@ -1,4 +1,12 @@
-#%%
+#!/usr/bin/env python3
+
+import argparse
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+
 import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
@@ -30,10 +38,21 @@ def plot_go_enrichment(go_path, output_path):
     ax.tick_params(colors='black', labelsize=12)
 
     plt.savefig(output_path, bbox_inches='tight', format='svg')
-    plt.show()
+    plt.close(fig)
 
-#%%
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Rebuild Supplementary Figure 7.")
+    parser.add_argument("--input", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    plot_go_enrichment(args.input, args.output)
+
+
 if __name__ == "__main__":
-    go_path     = $PATH
-    output_path = $PATH
-    plot_go_enrichment(go_path, output_path)
+    main()

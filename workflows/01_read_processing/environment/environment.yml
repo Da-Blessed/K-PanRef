@@ -1,0 +1,11 @@
+name: kpanref-read-processing
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - joblib
+  - matplotlib-base
+  - numpy
+  - pandas
+  - python-zlib-ng
+  - seaborn

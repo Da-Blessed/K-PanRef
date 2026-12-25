@@ -50,7 +50,7 @@ The study used the official x86-64 `cactus-bin-v3.0.0` release. Its official
 release-asset checksum is verified by the installer.
 
 ```bash
-cd src/minigraph_cactus
+cd workflows/03_graph_construction
 environment/install_cactus_v3.0.0.sh /path/to/software
 source /path/to/software/cactus-bin-v3.0.0/venv-cactus-v3.0.0/bin/activate
 ```

@@ -1,47 +1,76 @@
 # K-PanRef
-## Introuction
-The first graph-based Korean Pangenome Reference constructed by 13 haplotype-phased Korean genome assemblies and KOREF1-G-TTAGGA, the first complete Korean reference genome.  
 
-&nbsp;
+K-PanRef is a graph-based Korean pangenome reference constructed from 13
+haplotype-phased Korean genome assemblies and KOREF1-G-TTAGGA.
 
-## Files
-Minigraph-Cactus output files of the K-PanRef are available at zenodo.  
+This repository contains reproducible analysis code, configuration files,
+software environments, compact result tables, and figure scripts. Large
+sequence data, assemblies, and pangenome graph files are distributed through
+the archives listed in [`resources/README.md`](resources/README.md), not Git.
 
-https://doi.org/10.5281/zenodo.20810335
+## Start here
 
-The complete graph-construction workflow, including the ordered input manifest,
-exact Cactus v3.0.0 environment, command-line options, local runner, Sun Grid
-Engine submission wrapper, and output validation, is available in
-[`src/minigraph_cactus`](src/minigraph_cactus/README.md).
+```bash
+git clone https://github.com/Da-Blessed/K-PanRef.git
+cd K-PanRef
+make test
+```
 
-The revised, order-independent pangenome-growth analysis using Panacus v0.4.2,
-including the trio-offspring exclusion, exact quorum curves, 100-order
-sensitivity analysis, observed result tables, and revised Figure 1 script, is
-available in [`src/panacus`](src/panacus/README.md).
+Then choose the workflow you want to reproduce. Each numbered workflow is
+self-contained and has its own README, environment, configuration, scripts,
+and tests where applicable.
 
-The reproducible hifiasm assembly workflow, including the three phasing
-strategies, exact hifiasm version and options, input manifest template, SGE
-submission wrapper, and GFA-to-FASTA conversion, is available in
-[`src/hifiasm`](src/hifiasm/README.md).
+## Repository layout
 
-&nbsp;
+```text
+K-PanRef/
+├── workflows/
+│   ├── 01_read_processing/       Read filtering and read-QC utilities
+│   ├── 02_hifiasm_assembly/      Trio, Hi-C, and standard hifiasm assembly
+│   ├── 03_graph_construction/    Minigraph-Cactus graph construction
+│   └── 04_pangenome_growth/      Panacus growth and sensitivity analyses
+├── figures/
+│   ├── scripts/                  Main and supplementary figure scripts
+│   └── environment.yml           Plotting environment
+├── resources/                    Data accessions and released-file links
+├── docs/                         End-to-end reproduction guidance
+├── Makefile                      Repository-wide validation commands
+└── README.md
+```
 
-## Data
-The raw sequence data reported in this project have been deposited in the Korea Sequence Read Archive (KRA) in Korea Bioinformation Center, Korea Research Institute of Bioscience and Biotechnology (KAP242397) that are publicly accessible at 
+## Workflow order
 
-https://kbds.re.kr/KRA.
+| Step | Workflow | Primary input | Primary output |
+| --- | --- | --- | --- |
+| 1 | [`01_read_processing`](workflows/01_read_processing/README.md) | raw FASTQ | filtered/trimmed FASTQ and read statistics |
+| 2 | [`02_hifiasm_assembly`](workflows/02_hifiasm_assembly/README.md) | HiFi, ONT-UL, and phasing inputs | phased haplotype GFA/FASTA |
+| 3 | [`03_graph_construction`](workflows/03_graph_construction/README.md) | curated haplotype FASTA | K-PanRef GFA, GBZ, and VCF files |
+| 4 | [`04_pangenome_growth`](workflows/04_pangenome_growth/README.md) | released K-PanRef GFA | exact and permutation-based growth tables |
+| 5 | [`figures`](figures/README.md) | workflow result tables | publication figures (SVG; Figure 1 also PDF/PNG) |
 
-&nbsp;
+The raw hifiasm graphs are not identical to the final curated assemblies used
+for graph construction. Mitochondrial integration, contaminant/adaptor masking,
+and assembly correction occurred between steps 2 and 3 and are not yet packaged
+as an end-to-end workflow. This limitation is stated explicitly so that raw and
+final assemblies are not accidentally treated as interchangeable.
 
-The nucleotide sequence data (.fasta) reported in this project have been deposited in the Korea Nucleotide Sequence Archive (KNA) in Korea Bioinformation Center, Korea Research Institute of Bioscience and Biotechnology (KAP242400) that are publicly accessible at 
+For data placement, environment conventions, SGE adaptation, and a detailed
+reproduction map, see
+[`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md).
 
-https://kbds.re.kr/KNA. 
+## Data availability
 
-&nbsp;
+- Minigraph-Cactus graph files: [Zenodo, DOI 10.5281/zenodo.20810335](https://doi.org/10.5281/zenodo.20810335)
+- Raw sequence data: Korea Sequence Read Archive, accession `KAP242397`
+- Assembly FASTA data: Korea Nucleotide Sequence Archive, accession `KAP242400`
+
+See [`resources/README.md`](resources/README.md) for details and checksums that
+are already packaged with individual workflows.
 
 ## Publication
 
-&nbsp;
+Publication information will be added when available.
 
 ## Contact
-Correspondence to Jong Bhak (jong.bhak@gmail.com)  
+
+Correspondence: Jong Bhak (<jong.bhak@gmail.com>)

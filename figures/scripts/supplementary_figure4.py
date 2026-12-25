@@ -1,4 +1,12 @@
-#%%
+#!/usr/bin/env python3
+
+import argparse
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
@@ -114,10 +122,21 @@ def plot_chrom_stats(input_path, output_path):
                   show_legend=(row_idx == 0), show_xlabel=(row_idx == 2), is_main=False)
 
     plt.savefig(output_path, bbox_inches='tight', format='svg')
-    plt.show()
+    plt.close(fig)
 
-#%%
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Rebuild Supplementary Figure 4.")
+    parser.add_argument("--input", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    plot_chrom_stats(args.input, args.output)
+
+
 if __name__ == "__main__":
-    input_path  = $PATH
-    output_path = $PATH
-    plot_chrom_stats(input_path, output_path)
+    main()

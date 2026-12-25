@@ -87,7 +87,7 @@ expected SHA-256 is recorded in `config/input_gfa.sha256`.
 
 ```bash
 cd /directory/containing/KPanRef.gfa
-sha256sum -c /path/to/src/panacus/config/input_gfa.sha256
+sha256sum -c /path/to/K-PanRef/workflows/04_pangenome_growth/config/input_gfa.sha256
 ```
 
 For SGE, the exact calculation can be submitted directly:
@@ -102,11 +102,12 @@ qsub -V -pe smp 32 scripts/run_exact_growth.sh \
 
 ## Rebuild Figure 1
 
-The repository's `src/plots/figure1.py` accepts the graph-statistics table and
-the stacked-growth summary produced above:
+The repository's `figures/scripts/figure1.py` accepts the graph-statistics
+table and the stacked-growth summary produced above. From this workflow
+directory, run:
 
 ```bash
-python ../plots/figure1.py \
+python ../../figures/scripts/figure1.py \
   --graph-stats results/figure1/graph_stats.tsv \
   --growth-summary results/exact_chm13_nonreference/stacked_growth.summary.tsv \
   --output-prefix panacus-runs/figure1

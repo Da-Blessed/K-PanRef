@@ -1,4 +1,12 @@
-#%%
+#!/usr/bin/env python3
+
+import argparse
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
@@ -8,8 +16,15 @@ import numpy as np
 def plot_sv_length(annot_paths, output_path):
 
     colors = {
-        "Control": "#3D7A52",
-        "MI":      "#C9A227",
+        "KPanRef": "#0047A0",
+        "CPC":     "#CD2E3A",
+        "HPRC":    "#000000",
+    }
+
+    display_names = {
+        "KPanRef": "K-PanRef",
+        "CPC":     "CPC",
+        "HPRC":    "HPRC",
     }
 
     annot_dfs = {}
@@ -18,12 +33,12 @@ def plot_sv_length(annot_paths, output_path):
         df_annot = df_annot.drop_duplicates(subset="AnnotSV_ID", keep="first").reset_index(drop=True)
         annot_dfs[graph] = df_annot
 
-    fig = plt.figure(figsize=(15, 10))
+    fig = plt.figure(figsize=(15, 15))
     fig.patch.set_facecolor('white')
 
-    gs = gridspec.GridSpec(2, 3, figure=fig, hspace=0.4, wspace=0.4)
+    gs = gridspec.GridSpec(3, 3, figure=fig, hspace=0.4, wspace=0.4)
 
-    for idx, graph in enumerate(["Control", "MI"]):
+    for idx, graph in enumerate(["KPanRef", "CPC", "HPRC"]):
         ax = fig.add_subplot(gs[idx, 0:3])
         ax.set_facecolor('white')
 
@@ -37,7 +52,7 @@ def plot_sv_length(annot_paths, output_path):
 
         ax.axvline(x=0, color='black', linewidth=1.0, linestyle='--')
 
-        ax.set_title(f"{graph}", fontsize=14, fontweight='bold', color='black', pad=15)
+        ax.set_title(f"{display_names.get(graph, graph)}", fontsize=14, fontweight='bold', color='black', pad=15)
         ax.set_xlabel("kb", fontsize=13, fontweight='bold')
         ax.set_ylabel("Count (k)", fontsize=13, fontweight='bold')
         ax.set_xticks(np.arange(-10000, 10100, 2000))
@@ -53,13 +68,30 @@ def plot_sv_length(annot_paths, output_path):
         ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f'{int(x/1e3)}'))
 
     plt.savefig(output_path, bbox_inches='tight', format='svg')
-    plt.show()
+    plt.close(fig)
 
-#%%
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Rebuild Supplementary Figure 6.")
+    parser.add_argument("--kpanref-annot", required=True, type=Path)
+    parser.add_argument("--cpc-annot", required=True, type=Path)
+    parser.add_argument("--hprc-annot", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    plot_sv_length(
+        {
+            "KPanRef": args.kpanref_annot,
+            "CPC": args.cpc_annot,
+            "HPRC": args.hprc_annot,
+        },
+        args.output,
+    )
+
+
 if __name__ == "__main__":
-    annot_paths = {
-        "Control": $PATH,
-        "MI":      $PATH,
-    }
-    output_path = $PATH
-    plot_sv_length(annot_paths, output_path)
+    main()

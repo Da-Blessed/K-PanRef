@@ -71,15 +71,16 @@ The hifiasm jobs consumed already processed, gzip-compressed FASTQ files:
 - Trio jobs used parental yak databases generated with `yak count -b37 -t 31`.
 
 The read-processing code is maintained separately under
-[`src/read_processing`](../read_processing/README.md). `make_parental_yak.sh`
-is included here because the resulting databases are direct hifiasm inputs.
+[`../01_read_processing`](../01_read_processing/README.md).
+`make_parental_yak.sh` is included here because the resulting databases are
+direct hifiasm inputs.
 
 ## Software and compute environment
 
 Create the portable software environment with conda or mamba:
 
 ```bash
-cd src/hifiasm
+cd workflows/02_hifiasm_assembly
 mamba env create -f environment/environment.yml
 conda activate kpanref-hifiasm
 ```
