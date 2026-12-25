@@ -1,0 +1,4 @@
+metric	rmse_mean_vs_exact_bp	max_abs_mean_vs_exact_bp	final_exact_bp	all_permutation_finals_match_exact
+pan_q0	2535042.111	9132186.460	3015646020	true
+common_q0.1	19853045.755	33147123.500	2966214389	false
+core_q0.95	30997533.286	86682319.670	2579424470	false

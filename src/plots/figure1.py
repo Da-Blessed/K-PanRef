@@ -1,152 +1,234 @@
-#%%
-import pandas as pd
+#!/usr/bin/env python3
+"""Rebuild Figure 1 with exact, order-independent Panacus growth in panel B."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt
-import matplotlib.gridspec as gridspec
-import matplotlib.patches as mpatches
+from matplotlib.colors import to_rgba
 import numpy as np
+import pandas as pd
 
-#%%
-def parse_panacus(panacus_path):
-    df = pd.read_csv(panacus_path, sep="\t", skiprows=6, header=None)
-    df.columns = ['Sample', 'cov27', 'cov1', 'cov3']
-    df[['cov27', 'cov1', 'cov3']] = df[['cov27', 'cov1', 'cov3']].astype(float)
-    df = df[['Sample', 'cov27', 'cov3', 'cov1']].copy()
-    return df
 
-#%%
-def plot_combined(graph_stats_path, panacus_path, output_path):
-    df_graph = pd.read_csv(graph_stats_path, sep="\t")
-    df_graph = df_graph[df_graph["Graph"] != "CPC-HPRC"].reset_index(drop=True)
+FIG_W_PT = 1182.639688
+FIG_H_PT = 895.506925
 
+
+def axes_from_svg(fig, left: float, top: float, right: float, bottom: float):
+    """Create an axis at the coordinates used by the published Figure 1 SVG."""
+    return fig.add_axes(
+        [
+            left / FIG_W_PT,
+            (FIG_H_PT - bottom) / FIG_H_PT,
+            (right - left) / FIG_W_PT,
+            (bottom - top) / FIG_H_PT,
+        ]
+    )
+
+
+def style_axis(ax, tick_size: float = 14.0) -> None:
+    ax.tick_params(axis="both", labelsize=tick_size)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+
+def plot_graph_summary(fig, graph_stats: pd.DataFrame) -> None:
     order = ["KPanRef", "CPC", "HPRC"]
-    df_graph["Graph"] = pd.Categorical(df_graph["Graph"], categories=order, ordered=True)
-    df_graph = df_graph.sort_values("Graph").reset_index(drop=True)
+    graph_stats = graph_stats.set_index("Graph").loc[order].reset_index()
 
-    colors = {
-        "KPanRef":  "#0047A0",
-        "CPC":      "#CD2E3A",
-        "HPRC":     "#000000",
-    }
-
-    display_names = {
-        "KPanRef": "K-PanRef",
-        "CPC":     "CPC",
-        "HPRC":    "HPRC",
-    }
-
-    metrics = ["Sample Size", "Node", "Edge", "Length"]
-    scales  = [1, 1e6, 1e6, 1e9]
-    ylabels = ["Count", "Count (M)", "Count (M)", "Count (G)"]
-
-    fig = plt.figure(figsize=(20, 20))
-    fig.patch.set_facecolor('white')
-
-    gs = gridspec.GridSpec(4, 4, figure=fig, hspace=0.45, wspace=0.4)
-
-    axes_top = []
-    for idx, (metric, scale, ylabel) in enumerate(zip(metrics, scales, ylabels)):
-        ax = fig.add_subplot(gs[0, idx])
-        ax.set_facecolor('white')
-        axes_top.append(ax)
-
-        vals = df_graph[metric].astype(float) / scale
-        x = np.arange(len(df_graph))
-        bar_colors  = [colors.get(g, "#999999") + '99' for g in df_graph["Graph"]]
-        edge_colors = [colors.get(g, "#999999") for g in df_graph["Graph"]]
-
-        ax.bar(x, vals, color=bar_colors, edgecolor=edge_colors, linewidth=1.2, width=0.5)
-
-        ax.set_title(metric, fontsize=18, fontweight='bold', color='black', pad=15)
-        ax.set_ylabel(ylabel, fontsize=15, fontweight='bold')
-        ax.set_xticks(x)
-        ax.set_xticklabels([display_names.get(g, g) for g in df_graph["Graph"]], fontsize=14, fontweight='bold')
-        ax.spines['top'].set_visible(False)
-        ax.spines['right'].set_visible(False)
-        ax.spines['left'].set_color('black')
-        ax.spines['bottom'].set_color('black')
-        ax.tick_params(colors='black', labelsize=14)
-        ax.yaxis.grid(False)
-
-        if metric == "Sample Size":
-            for bar, val in zip(ax.patches, vals):
-                ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + vals.max() * 0.02,
-                        f'{int(val)}', ha='center', va='bottom', fontsize=13, fontweight='bold')
-        elif metric == "Length":
-            for bar, val in zip(ax.patches, vals):
-                ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + (vals.max() - vals.min()) * 0.05,
-                        f'{val:.2f}', ha='center', va='bottom', fontsize=13, fontweight='bold')
-        else:
-            for bar, val in zip(ax.patches, vals):
-                ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + vals.max() * 0.02,
-                        f'{val:.1f}', ha='center', va='bottom', fontsize=13, fontweight='bold')
-
-        if metric == "Length":
-            margin = (vals.max() - vals.min()) * 0.3
-            ax.set_ylim(vals.min() - margin, vals.max() + margin)
-            ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f'{x:.2f}'))
-
-    ax_pan = fig.add_subplot(gs[1:3, :])
-    ax_pan.set_facecolor('white')
-
-    df_pan = parse_panacus(panacus_path)
-    x = np.arange(len(df_pan))
-    w = 0.8
-
-    core      = (df_pan['cov27'] - df_pan['cov27'].iloc[0]) / 1e6
-    common    = ((df_pan['cov3'] - df_pan['cov27']) - (df_pan['cov3'].iloc[0] - df_pan['cov27'].iloc[0])) / 1e6
-    singleton = ((df_pan['cov1'] - df_pan['cov3']) - (df_pan['cov1'].iloc[0] - df_pan['cov3'].iloc[0])) / 1e6
-
-    color_core      = "#08306B"  
-    color_common    = "#0047A0"  
-    color_singleton = "#4292C6"  
-
-    ax_pan.bar(x, core,      width=w, color=color_core,
-               edgecolor=color_core, linewidth=1.5, zorder=2)
-    ax_pan.bar(x, common,    width=w, color=color_common + '99',
-               bottom=core, edgecolor=color_common, linewidth=1.5, zorder=2)
-    ax_pan.bar(x, singleton, width=w, color=color_singleton + '99',
-               bottom=core + common, edgecolor=color_singleton, linewidth=1.5, zorder=2)
-
-    legend_elements = [
-        mpatches.Patch(facecolor=color_singleton + '99', edgecolor=color_singleton, label='Singleton'),
-        mpatches.Patch(facecolor=color_common + '99', edgecolor=color_common, label='Common (≥10%)'),
-        mpatches.Patch(facecolor=color_core + '99', edgecolor=color_core, label='Core (≥95%)'),
+    positions = [
+        (59.439688, 40.956250, 274.055072, 248.208586),
+        (359.901226, 40.956250, 574.516611, 248.208586),
+        (660.362764, 40.956250, 874.978149, 248.208586),
+        (960.824303, 40.956250, 1175.439687, 248.208586),
+    ]
+    specifications = [
+        ("Sample Size", 1.0, "Count", (0, 64), np.arange(0, 61, 10), "{:.0f}"),
+        ("Node", 1e6, "Count (M)", (0, 98), np.arange(0, 81, 20), "{:.1f}"),
+        ("Edge", 1e6, "Count (M)", (0, 135), np.arange(0, 121, 20), "{:.1f}"),
+        ("Length", 1e9, "Count (G)", (3.16, 3.36), np.arange(3.20, 3.351, 0.05), "{:.2f}"),
     ]
 
-    ax_pan.set_title("Pangenome Growth", fontsize=18, fontweight='bold', color='black', pad=15)
-    ax_pan.set_ylabel("Added Sequences (Mb)", fontsize=15, fontweight='bold')
-    ax_pan.set_xlabel("Number of Samples", fontsize=15, fontweight='bold')
+    colors = ["#0047A0", "#CD2E3A", "#000000"]
+    facecolors = [to_rgba(color, 0.60) for color in colors]
+    x = np.arange(len(order))
 
-    n_samples = len(df_pan)
-    step = max(1, n_samples // 15)
-    xtick_pos = np.arange(0, n_samples, step)
-    ax_pan.set_xticks(xtick_pos)
-    ax_pan.set_xticklabels([str(i+1) for i in xtick_pos], fontsize=14)
+    for position, (metric, scale, ylabel, ylim, yticks, value_fmt) in zip(
+        positions, specifications
+    ):
+        ax = axes_from_svg(fig, *position)
+        values = graph_stats[metric].to_numpy(dtype=float) / scale
+        bars = ax.bar(
+            x,
+            values,
+            width=0.50,
+            color=facecolors,
+            edgecolor=colors,
+            linewidth=1.2,
+        )
+        ax.set_xticks(x, order)
+        for tick_label in ax.get_xticklabels():
+            tick_label.set_fontweight("bold")
+        ax.set_ylim(*ylim)
+        ax.set_yticks(yticks)
+        ax.set_ylabel(ylabel, fontsize=15, fontweight="bold")
+        ax.set_title(metric, fontsize=18, fontweight="bold", pad=11)
+        style_axis(ax)
 
-    ax_pan.margins(x=0.01)
-    ax_pan.spines['top'].set_visible(False)
-    ax_pan.spines['right'].set_visible(False)
-    ax_pan.spines['left'].set_color('black')
-    ax_pan.spines['bottom'].set_color('black')
-    ax_pan.tick_params(colors='black', labelsize=14)
-    ax_pan.yaxis.grid(False)
-    ax_pan.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f'{int(x)}'))
-    ax_pan.legend(handles=legend_elements, fontsize=14, frameon=True, loc='upper left')
+        y_offset = (ylim[1] - ylim[0]) * 0.018
+        for bar, value in zip(bars, values):
+            ax.text(
+                bar.get_x() + bar.get_width() / 2,
+                value + y_offset,
+                value_fmt.format(value),
+                ha="center",
+                va="bottom",
+                fontsize=13,
+                fontweight="bold",
+                clip_on=False,
+            )
 
-    fig.canvas.draw()
-    label_axes = [axes_top[0], ax_pan]
-    labels     = ['A', 'B']
-    for ax, label in zip(label_axes, labels):
-        bbox = ax.get_position()
-        fig.text(bbox.x0 - 0.02, bbox.y1 + 0.01, label, fontsize=20, fontweight='bold',
-                 color='black', va='bottom', ha='left', transform=fig.transFigure)
 
-    plt.savefig(output_path, bbox_inches='tight', format='svg')
-    plt.show()
+def plot_exact_growth(fig, growth: pd.DataFrame) -> None:
+    required = {
+        "haplotypes",
+        "pan_bp",
+        "core_ge95_bp",
+        "common_10_to_lt95_bp",
+        "rare_lt10_bp",
+    }
+    missing = required.difference(growth.columns)
+    if missing:
+        raise ValueError(f"growth table lacks columns: {sorted(missing)}")
 
-#%%
+    growth = growth.sort_values("haplotypes").reset_index(drop=True)
+    if growth["haplotypes"].tolist() != list(range(1, 27)):
+        raise ValueError("expected exact growth points for haplotypes 1 through 26")
+
+    ax = axes_from_svg(fig, 59.439688, 341.472138, 1175.439687, 849.240362)
+    x = growth["haplotypes"].to_numpy()
+    core = growth["core_ge95_bp"].to_numpy(dtype=float) / 1e6
+    common = growth["common_10_to_lt95_bp"].to_numpy(dtype=float) / 1e6
+    rare = growth["rare_lt10_bp"].to_numpy(dtype=float) / 1e6
+
+    core_color = "#08306B"
+    common_color = "#0047A0"
+    rare_color = "#4292C6"
+    width = 0.70
+
+    core_bars = ax.bar(
+        x,
+        core,
+        width=width,
+        color=to_rgba(core_color, 0.85),
+        edgecolor="none",
+        linewidth=0,
+        label="Core (≥95%)",
+    )
+    common_bars = ax.bar(
+        x,
+        common,
+        width=width,
+        bottom=core,
+        color=to_rgba(common_color, 0.60),
+        edgecolor="none",
+        linewidth=0,
+        label="Common (10–<95%)",
+    )
+    rare_bars = ax.bar(
+        x,
+        rare,
+        width=width,
+        bottom=core + common,
+        color=to_rgba(rare_color, 0.60),
+        edgecolor="none",
+        linewidth=0,
+        label="Rare (<10%)",
+    )
+
+    ax.set_xlim(0.5, 26.5)
+    ax.set_ylim(0, 90)
+    ax.set_xticks(x)
+    ax.set_yticks(np.arange(0, 81, 20))
+    ax.set_xlabel("Number of Haplotypes", fontsize=15, fontweight="bold")
+    ax.set_ylabel("Added Sequence (Mb)", fontsize=15, fontweight="bold")
+    ax.set_title("Pangenome Growth", fontsize=18, fontweight="bold", pad=11)
+    style_axis(ax)
+
+    ax.legend(
+        [rare_bars, common_bars, core_bars],
+        ["Rare (<10%)", "Common (10–<95%)", "Core (≥95%)"],
+        loc="upper left",
+        fontsize=14,
+        frameon=True,
+        framealpha=0.80,
+        handlelength=1.6,
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--graph-stats", required=True, type=Path)
+    parser.add_argument("--growth-summary", required=True, type=Path)
+    parser.add_argument("--output-prefix", required=True, type=Path)
+    args = parser.parse_args()
+
+    graph_stats = pd.read_csv(args.graph_stats, sep="\t")
+    growth = pd.read_csv(args.growth_summary, sep="\t")
+    args.output_prefix.parent.mkdir(parents=True, exist_ok=True)
+
+    plt.rcParams.update(
+        {
+            "font.family": "DejaVu Sans",
+            "svg.fonttype": "path",
+            "pdf.fonttype": 42,
+            "axes.linewidth": 0.8,
+        }
+    )
+    fig = plt.figure(
+        figsize=(FIG_W_PT / 72.0, FIG_H_PT / 72.0),
+        facecolor="white",
+    )
+    plot_graph_summary(fig, graph_stats)
+    plot_exact_growth(fig, growth)
+
+    fig.text(
+        30.639688 / FIG_W_PT,
+        1 - (22.396875 / FIG_H_PT),
+        "A",
+        fontsize=20,
+        fontweight="bold",
+        va="top",
+        ha="left",
+    )
+    fig.text(
+        30.639688 / FIG_W_PT,
+        1 - (322.912763 / FIG_H_PT),
+        "B",
+        fontsize=20,
+        fontweight="bold",
+        va="top",
+        ha="left",
+    )
+
+    for suffix, options in (
+        ("svg", {}),
+        ("pdf", {}),
+        ("png", {"dpi": 300}),
+    ):
+        fig.savefig(
+            Path(f"{args.output_prefix}.{suffix}"),
+            facecolor="white",
+            **options,
+        )
+    plt.close(fig)
+
+
 if __name__ == "__main__":
-    graph_stats_path = $PATH
-    panacus_path = $PATH
-    output_path  = $PATH
-    plot_combined(graph_stats_path, panacus_path, output_path)
+    main()

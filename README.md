@@ -14,6 +14,11 @@ exact Cactus v3.0.0 environment, command-line options, local runner, Sun Grid
 Engine submission wrapper, and output validation, is available in
 [`src/minigraph_cactus`](src/minigraph_cactus/README.md).
 
+The revised, order-independent pangenome-growth analysis using Panacus v0.4.2,
+including the trio-offspring exclusion, exact quorum curves, 100-order
+sensitivity analysis, observed result tables, and revised Figure 1 script, is
+available in [`src/panacus`](src/panacus/README.md).
+
 &nbsp;
 
 ## Data

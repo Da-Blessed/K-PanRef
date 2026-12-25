@@ -1,0 +1,7 @@
+software	version	build_or_source
+panacus	0.4.2	bioconda h54198d6_0
+Python	3.9.23	conda-forge hc30ae73_0_cpython
+NumPy	2.0.2	conda-forge py39h9cb892a_1
+pandas	2.3.1	conda-forge py39h1b6b32d_0
+Matplotlib	3.9.4	pip
+R	4.2.3	conda-forge he516476_14

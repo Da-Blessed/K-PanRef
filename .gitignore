@@ -3,3 +3,4 @@ __pycache__/
 .pytest_cache/
 minigraph-cactus-runs/
 observed_input_checksums.tsv
+panacus-runs/
