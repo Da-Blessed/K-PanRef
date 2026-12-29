@@ -28,7 +28,8 @@ K-PanRef/
 │   ├── 01_read_processing/       Read filtering and read-QC utilities
 │   ├── 02_hifiasm_assembly/      Trio, Hi-C, and standard hifiasm assembly
 │   ├── 03_graph_construction/    Minigraph-Cactus graph construction
-│   └── 04_pangenome_growth/      Panacus growth and sensitivity analyses
+│   ├── 04_pangenome_growth/      Panacus growth and sensitivity analyses
+│   └── 05_vcf_comparison/        CHM13 VCF preprocessing and comparison
 ├── figures/
 │   ├── scripts/                  Main and supplementary figure scripts
 │   └── environment.yml           Plotting environment
@@ -46,7 +47,8 @@ K-PanRef/
 | 2 | [`02_hifiasm_assembly`](workflows/02_hifiasm_assembly/README.md) | HiFi, ONT-UL, and phasing inputs | phased haplotype GFA/FASTA |
 | 3 | [`03_graph_construction`](workflows/03_graph_construction/README.md) | curated haplotype FASTA | K-PanRef GFA, GBZ, and VCF files |
 | 4 | [`04_pangenome_growth`](workflows/04_pangenome_growth/README.md) | released K-PanRef GFA | exact and permutation-based growth tables |
-| 5 | [`figures`](figures/README.md) | workflow result tables | publication figures (SVG; Figure 1 also PDF/PNG) |
+| 5 | [`05_vcf_comparison`](workflows/05_vcf_comparison/README.md) | raw CHM13-coordinate pangenome VCFs | small-variant and SV comparisons, statistics, and SV annotations |
+| 6 | [`figures`](figures/README.md) | workflow result tables | publication figures (SVG; Figure 1 also PDF/PNG) |
 
 The raw hifiasm graphs are not identical to the final curated assemblies used
 for graph construction. Mitochondrial integration, contaminant/adaptor masking,

@@ -20,11 +20,13 @@ K-PanRef-work/
 ├── data/
 │   ├── reads/
 │   ├── assemblies/
-│   └── released-graphs/
+│   ├── released-graphs/
+│   └── chm13-vcfs/
 ├── runs/
 │   ├── hifiasm/
 │   ├── minigraph-cactus/
 │   ├── panacus/
+│   ├── vcf-comparison/
 │   └── figures/
 └── software/
 ```
@@ -69,7 +71,15 @@ reproduces the exact order-independent Panacus result used in Figure 1B. It
 also packages the fixed-seed 100-order sensitivity analysis and compact result
 tables, so Figure 1 can be rebuilt without repeatedly reading the 12-GB GFA.
 
-### 5. Figures
+### 5. Pangenome VCF preprocessing and comparison
+
+[`workflows/05_vcf_comparison`](../workflows/05_vcf_comparison/README.md)
+prepares the CHM13-coordinate KPanRef, CPC, CPC-HPRC, and HPRC raw VCFs.
+It reproduces the KPanRef versus CPC-HPRC small-variant intersection with
+BCFtools and SV benchmarking with Truvari. It also provides the downstream
+statistics and CHM13 AnnotSV commands.
+
+### 6. Figures
 
 `figures/scripts` contains command-line plotting programs. Figure 1 has its
 compact input tables packaged in Git. The remaining scripts require analysis
@@ -84,6 +94,7 @@ avoids mixing Cactus, hifiasm, Panacus, and plotting dependencies.
 ```bash
 conda env create -f workflows/02_hifiasm_assembly/environment/environment.yml
 conda env create -f workflows/04_pangenome_growth/environment/environment.yml
+conda env create -f workflows/05_vcf_comparison/environment/environment.yml
 conda env create -f figures/environment.yml
 ```
 

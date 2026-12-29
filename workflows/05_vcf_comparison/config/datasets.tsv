@@ -1,0 +1,5 @@
+dataset	input_basename	contig_prefix
+KPanRef	KPanRef.vcf	.
+CPC	CPC.Phase1.CHM13v2.vcf	CHM13v2.
+CPC-HPRC	CPC.HPRC.Phase1.CHM13v2.vcf	CHM13v2.
+HPRC	hprc-v1.1-mc-chm13.raw.vcf	.

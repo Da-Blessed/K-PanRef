@@ -1,0 +1,8 @@
+software	version	evidence
+BCFtools	1.3	preprocessed and concatenated VCF headers and stats headers
+RTG Tools	3.13	installation referenced by the local preprocessing script
+vcfbub	0.1.2	Conda package metadata; executable reports 0.1.0
+bgzip	0.2.5	local tabix package providing bgzip
+Truvari	5.4.0	benchmark log
+AnnotSV	3.5.8	annotation logs
+Python	3.10	portable workflow and Truvari environment
